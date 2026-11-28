@@ -177,6 +177,8 @@ details.more summary{min-height:48px;display:flex;align-items:center;font-weight
 .mtools svg{width:22px;height:22px}
 .mleg{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:4px 12px;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:var(--sh);max-width:calc(100% - 92px)}
 .mleg span{display:inline-flex;align-items:center;gap:6px}
+.mleg{left:62px;max-width:calc(100% - 140px)}.mleg.hid{display:none}
+.mleg-t{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font:700 20px/1 Georgia,serif;font-style:italic;box-shadow:var(--sh);cursor:pointer;z-index:2}
 .lg1{display:inline-block;width:18px;height:5px;border-radius:3px;background:var(--red)}
 .lg2{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--rail)}
 .lg3{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -846,8 +848,9 @@ function vCards(){
   <div class="rar">${rc}</div>
   <h2>Stadien <small class="hint">${STADIA.filter(sd=>!sd.ban&&stadGot(sd)!=null).length} von ${STADIA.filter(sd=>!sd.ban).length}</small></h2><p class="hint m0">Fahr zu den Wiener Fußballplätzen und check dort an einer Station ein. Tipp auf ein Stadion für die Anreise.</p>
   <div class="sgrid">${STADIA.map(stadCard).join('')}</div>
-  <h2>Sehenswürdigkeiten <small class="hint">${POI.filter(g=>poiGot(g.id)).length} von ${POI.length}</small></h2><p class="hint m0">Geh hin und tipp auf „Einchecken“ – oder öffne die Karte und tipp „Ich bin da“.</p>
-  <div class="sgrid">${[...POI].sort((a,b)=>(poiGot(b.id)?1:0)-(poiGot(a.id)?1:0)||RORD[a.r]-RORD[b.r]).map(poiCard).join('')}</div>
+  <h2>Sehenswürdigkeiten <small class="hint">${POI.filter(g=>!g.date&&poiGot(g.id)).length} von ${POI.filter(g=>!g.date).length}</small></h2><p class="hint m0">Geh hin und tipp auf „Einchecken“ – oder öffne die Karte und tipp „Ich bin da“.</p>
+  <div class="sgrid">${POI.filter(g=>!g.date).sort((a,b)=>(poiGot(b.id)?1:0)-(poiGot(a.id)?1:0)||RORD[a.r]-RORD[b.r]).map(poiCard).join('')}</div>
+  ${S.set.lang==='wien'?`<h2>Date-Spots <small class="hint">${DATES.filter(g=>poiGot(g.id)).length} von ${DATES.length}</small></h2><p class="hint m0">Nur auf Wienerisch sichtbar. Für Dates zu zweit – mit Anstand.</p><div class="sgrid">${DATES.map(poiCard).join('')}</div>`:''}
   <h2>Stationskarten</h2>
   <p class="hint">Check an einer Station ein, um ihre Karte zu bekommen: Knotenpunkte, Wahrzeichen, Endstationen und die abgelegensten Stationen der Stadt.</p>
   <div class="chips">${ch}</div>
@@ -943,6 +946,20 @@ const POI=[
  ['dechantlacke','Dechantlacke','FKK','water','E',48.199,16.493,1000,'Naturbadesee mitten in der Lobau.','Zugang über Dechantweg, 1220'],
  ['remise','Verkehrsmuseum Remise','Öffi-Legende','tram','L',48.19593,16.40942,350,'Das Museum der Wiener Öffis – Pflichtbesuch für jeden Öffi-Sammler.','Ludwig-Koeßler-Platz, 1030']
 ].map(([id,n,cat,kind,r,la,lo,rad,d,a])=>({id,n,cat,kind,r,la,lo,rad,d,a}));
+const DATES=[
+ ['d-lusthaus','Lusthaus im Grünen Prater','Date-Spot','heart','E',48.19109,16.43922,500,'Spaziergang die ganze Hauptallee runter bis zum Lusthaus – Melange inklusive.','Freudenau 254, 1020'],
+ ['d-donauinsel','Sonnenuntergang auf da Donauinsel','Date-Spot','heart','S',48.2293,16.4113,700,'Decke, Spritzer, Sonnenuntergang über da Neuen Donau.','Donauinsel, 1220'],
+ ['d-lobau','Lobau-Spaziergang','Date-Spot','heart','S',48.2024,16.4737,900,'Durch de Au spaziern, Biber schaun und de Stodt vergessen.','Dechantweg, 1220'],
+ ['d-kahlenberg','Nachtblick vom Kahlenberg','Date-Spot','heart','L',48.27653,16.33681,400,'Ganz Wean leuchtet unter eich – da Klassiker für an Abend zu zweit.','Kahlenberg, 1190'],
+ ['d-nussberg','Weinberge am Nussberg','Date-Spot','heart','E',48.262,16.356,700,'Durch de Weingärten spaziern und beim Heurigen ankehren.','Nussberg, 1190'],
+ ['d-wienerberg','Teich am Wienerberg','Date-Spot','heart','S',48.1625,16.349,600,'Runde um den Teich drahn, Enten füttern, Händchen halten.','Erholungsgebiet Wienerberg, 1100'],
+ ['d-donaukanal','Abend am Donaukanal','Date-Spot','heart','S',48.2122,16.379,500,'Graffiti, Strandbars und a Spritzer am Wasser.','Donaukanal, 1010'],
+ ['d-hermesvilla','Lainzer Tiergarten & Hermesvilla','Date-Spot','heart','E',48.1705,16.2395,700,'Wildschweine schaun und zur Hermesvilla spaziern – Tore schließen am Abend!','Lainzer Tiergarten, 1130'],
+ ['d-gloriette','Gloriette in Schönbrunn','Date-Spot','heart','E',48.1781,16.3088,300,'Rauf zur Gloriette und de Aussicht über Schönbrunn genießen.','Schlosspark Schönbrunn, 1130'],
+ ['d-riesenrad','Abendfahrt im Riesenrad','Date-Spot','heart','L',48.21661,16.39594,250,'A Runde im Waggon über’m Prater, wenn’s dunkel wird.','Riesenradplatz 1, 1020']
+].map(([id,n,cat,kind,r,la,lo,rad,d,a])=>({id,n,cat,kind,r,la,lo,rad,d,a,date:true}));
+POI.push(...DATES);
+const poiVis=()=>POI.filter(g=>!g.date||S.set.lang==='wien');
 const POIART={
  church:'<path d="M52 78V40l8-14 8 14v38z M44 78V56h32v22z" fill="#fff"/><path d="M60 14v12M56 18h8" stroke="#fff" stroke-width="3"/>',
  castle:'<path d="M28 78V44h8v6h8v-6h8v6h16v-6h8v6h8v-6h8v34z" fill="#fff"/><rect x="55" y="62" width="10" height="16" rx="5" fill="rgba(0,0,0,.35)"/>',
@@ -954,16 +971,18 @@ const POIART={
  cross:'<path d="M56 20h8v14h12v8H64v36h-8V42H44v-8h12z" fill="#fff"/>',
  star:'<path d="M60 18l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z" fill="#fff"/>',
  fun:'<circle cx="60" cy="46" r="24" fill="#fff"/><circle cx="51" cy="40" r="3.5" fill="#333"/><circle cx="69" cy="40" r="3.5" fill="#333"/><path d="M49 52q11 10 22 0" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round"/><path d="M68 38l6 4" stroke="#333" stroke-width="3"/>',
+ heart:'<path d="M60 76C30 56 24 42 30 32c6-10 22-10 30 4 8-14 24-14 30-4 6 10 0 24-30 44z" fill="#fff"/>',
  tram:'<rect x="34" y="28" width="52" height="40" rx="8" fill="#fff"/><rect x="40" y="34" width="40" height="14" rx="3" fill="rgba(0,0,0,.35)"/><path d="M60 28v-8M50 20h20" stroke="#fff" stroke-width="3"/><circle cx="46" cy="74" r="5" fill="#fff"/><circle cx="74" cy="74" r="5" fill="#fff"/>'};
 const poiGot=id=>S.sights&&S.sights[id];
 function poiCard(g){
   const t=poiGot(g.id),R=RAR[g.r];
-  return `<button class="card7 poi${t?'':' lock'}" data-poi="${g.id}" style="--c1:${R.c1};--c2:${R.c2}"><div class="c7top"><span>${R.n}</span><span>${t?'gesammelt':''}</span></div><div class="c7art">${t?`<svg viewBox="0 0 120 90" aria-hidden="true">${POIART[g.kind]||POIART.star}</svg>`:'<span class="q">?</span>'}</div><div class="c7name">${esc(g.n)}</div><div class="c7tags">${esc(g.cat)}</div>${t?`<div class="c7date">seit ${fmtD(t)}</div>`:''}</button>`;
+  return `<button class="card7 poi${t?'':' lock'}" data-poi="${g.id}" style="--c1:${g.date?'#a3124b':R.c1};--c2:${g.date?'#ff6fa3':R.c2}"><div class="c7top"><span>${R.n}</span><span>${t?'gesammelt':''}</span></div><div class="c7art">${t?`<svg viewBox="0 0 120 90" aria-hidden="true">${POIART[g.kind]||POIART.star}</svg>`:'<span class="q">?</span>'}</div><div class="c7name">${esc(g.n)}</div><div class="c7tags">${esc(g.cat)}</div>${t?`<div class="c7date">seit ${fmtD(t)}</div>`:''}</button>`;
 }
 function unlockPoi(id,quiet){if(!S.sights)S.sights={};if(S.sights[id])return;S.sights[id]=Date.now();save();render();if(!quiet){newCards.push({poi:id});flushSoon();}}
-function poiCheck(la,lo){for(const g of POI)if(!poiGot(g.id)&&dist(la,lo,g.la,g.lo)<=g.rad)unlockPoi(g.id);}
-function poiSheet(id){
-  const g=POI.find(x=>x.id===id);if(!g)return;const t=poiGot(id),near=NET?nearest(g.la,g.lo,1500).slice(0,3):[];
+function poiCheck(la,lo){for(const g of poiVis())if(!poiGot(g.id)&&dist(la,lo,g.la,g.lo)<=g.rad)unlockPoi(g.id);}
+function poiSheet(id,ok){
+  const g=POI.find(x=>x.id===id);if(!g)return;
+  if(g.date&&!S.set.dateOk&&!ok){sheet('Achtung: Date-Zone!',`<div translate="no"><p class="big">Ab do wird’s romantisch.</p><p>De Date-Spots san für Erwachsene und für Dates zu zweit gedacht. Bitte nimm Rücksicht auf andere Leut, halt di an de Hausordnung und de Öffnungszeiten – und wos ma in da Öffentlichkeit ned mocht, mocht ma a durt ned.</p><div class="row"><button class="btn red" data-x="ok">Passt, verstanden</button><button class="btn" data-close>Lieber ned</button></div></div>`,el=>el.addEventListener('click',e=>{if(e.target.closest('[data-x=ok]')){S.set.dateOk=1;save();closeSheet();setTimeout(()=>poiSheet(id,true),50);}}));return;}const t=poiGot(id),near=NET?nearest(g.la,g.lo,1500).slice(0,3):[];
   sheet(g.n,`<div class="unlock">${poiCard(g)}</div><p class="poid">${esc(g.d)}</p><p class="hint m0">${esc(g.a)} Wien${t?' · gesammelt am '+fmtD(t):''}</p>
   <h3>Anreise mit den Öffis</h3><ul class="arr">${near.map(x=>`<li><a href="#/station/${encodeURIComponent(x.s.k)}"><span class="sn"><b>${nm(x.s.n)}</b></span>${badges(x.s,8)}<span class="d">${x.d<1000?Math.round(x.d/10)*10+' m':(x.d/1000).toLocaleString('de-AT',{maximumFractionDigits:1})+' km'}</span></a></li>`).join('')||'<li class="hint">Keine Station in der Nähe.</li>'}</ul>
   <div class="row">${t?'':'<button class="btn red" data-x="here">Ich bin da</button>'}<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${g.la}&amp;mlon=${g.lo}#map=17/${g.la}/${g.lo}" target="_blank" rel="noopener">Auf der Karte</a></div><p class="hint" id="pgi"></p>`,el=>{
@@ -1015,8 +1034,8 @@ function mapLayerSheet(){
 function vMap(){
   if(!NET)return noData();
   return `<div class="map" id="map"><canvas id="mc" aria-label="Karte deiner Stationen und Strecken"></canvas>
-  <div class="mleg"><span><i class="lg1"></i>gefahren</span><span><i class="lg2"></i>noch offen</span><span><i class="lg3"></i>besucht</span><span><i class="lg4"></i>mit Karte</span><span><i class="lg5"></i>Sehenswürdigkeit</span></div>
-  <div class="mtools"><button data-m="in" aria-label="Hineinzoomen">+</button><button data-m="out" aria-label="Herauszoomen">−</button>
+  <button class="mleg-t" data-m="leg" aria-label="Legende">i</button><div class="mleg${S.set.leg?'':' hid'}"><span><i class="lg1"></i>gefahren</span><span><i class="lg2"></i>noch offen</span><span><i class="lg3"></i>besucht</span><span><i class="lg4"></i>mit Karte</span><span><i class="lg5"></i>Sehenswürdigkeit</span></div>
+  <div class="mtools" data-tools><button data-m="in" aria-label="Hineinzoomen">+</button><button data-m="out" aria-label="Herauszoomen">−</button>
   <button data-m="me" aria-label="Mein Standort"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <button data-m="fit" aria-label="Ganz Wien zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button data-m="tiles" class="${S.set.layer!=='off'?'on':''}" aria-label="Kartenhintergrund"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z M2 13l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
@@ -1072,8 +1091,8 @@ function initMap(){
       const got=stadGot(sd)!=null;ctx.fillStyle=got?'#1d7a3b':'#5b616a';ctx.strokeStyle=sd.c==='#111111'?'#fff':sd.c;ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-10,y-7,20,14,3):ctx.rect(x-10,y-7,20,14);ctx.fill();ctx.stroke();
       ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke();ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.stroke();
       if(MV.z>=13){ctx.lineWidth=3.5;ctx.strokeStyle=dk2?'#0e1012':'#fff';ctx.strokeText(sd.n,x+14,y);ctx.fillStyle=dk2?'#7ee2a0':'#145c2b';ctx.fillText(sd.n,x+14,y);}}
-    for(const g of POI){if(!g.p)g.p=proj(g.la,g.lo);const x=X(g.p[0]),y=Y(g.p[1]);if(x<-20||x>W+20||y<-20||y>H+20)continue;
-      const got=poiGot(g.id),R=RAR[g.r],sz=big?8:6;ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=got?R.c1:'rgba(255,255,255,.95)';ctx.strokeStyle=R.c1;ctx.lineWidth=2.5;ctx.fillRect(-sz,-sz,sz*2,sz*2);ctx.strokeRect(-sz,-sz,sz*2,sz*2);ctx.restore();
+    for(const g of poiVis()){if(!g.p)g.p=proj(g.la,g.lo);const x=X(g.p[0]),y=Y(g.p[1]);if(x<-20||x>W+20||y<-20||y>H+20)continue;
+      const got=poiGot(g.id),R=g.date?{c1:'#d81b60'}:RAR[g.r],sz=big?8:6;ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=got?R.c1:'rgba(255,255,255,.95)';ctx.strokeStyle=R.c1;ctx.lineWidth=2.5;ctx.fillRect(-sz,-sz,sz*2,sz*2);ctx.strokeRect(-sz,-sz,sz*2,sz*2);ctx.restore();
       if(MV.z>=13.8){ctx.lineWidth=3.5;ctx.strokeStyle=dk2?'#0e1012':'#fff';ctx.strokeText(g.n,x+13,y);ctx.fillStyle=dk2?'#d6b8ff':'#4b1d8f';ctx.fillText(g.n,x+13,y);}}
     if(ME){const x=X(ME.x),y=Y(ME.y),r=ME.acc*TS*sc/(Math.cos(ME.lat*Math.PI/180)*2*Math.PI*6378137);
       ctx.beginPath();ctx.arc(x,y,Math.max(r,9),0,7);ctx.fillStyle='rgba(26,115,232,.15)';ctx.fill();
@@ -1097,11 +1116,12 @@ function initMap(){
   cv.addEventListener('wheel',e=>{e.preventDefault();const q=xy(e);zoomAt(-e.deltaY/300,q.x,q.y);},{passive:false});
   const tapAt=(x,y)=>{const sc=2**MV.z;let best=null;
     for(const sd of STADIA){if(sd.ban||!sd.p)continue;if(Math.hypot((sd.p[0]-MV.cx)*sc+W/2-x,(sd.p[1]-MV.cy)*sc+H/2-y)<20)return stadSheet(sd.id);}
-    for(const g of POI){if(!g.p)continue;if(Math.hypot((g.p[0]-MV.cx)*sc+W/2-x,(g.p[1]-MV.cy)*sc+H/2-y)<18)return poiSheet(g.id);}
+    for(const g of poiVis()){if(!g.p)continue;if(Math.hypot((g.p[0]-MV.cx)*sc+W/2-x,(g.p[1]-MV.cy)*sc+H/2-y)<18)return poiSheet(g.id);}
     for(const s of NET.st.values()){if(s.x==null||!stOn(s))continue;const d=Math.hypot((s.x-MV.cx)*sc+W/2-x,(s.y-MV.cy)*sc+H/2-y);if(d<26&&(!best||d<best.d))best={s,d};}
     if(best)mapTap(best.s);};
-  box.querySelector('.mtools').addEventListener('click',async e=>{
+  box.addEventListener('click',async e=>{
     const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+    if(m==='leg'){S.set.leg=!S.set.leg;save();const l=$('.mleg',box);if(l)l.classList.toggle('hid',!S.set.leg);return;}
     if(m==='in')zoomAt(1,W/2,H/2);else if(m==='out')zoomAt(-1,W/2,H/2);
     else if(m==='fit'){fit();req();}
     else if(m==='tiles')mapLayerSheet();
